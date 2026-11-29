@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#13233f">
+<title>ภารกิจสำรวจพรมแดน · เกมทบทวนภูมิศาสตร์การเมือง</title>
+<meta name="description" content="เกมทบทวนภูมิศาสตร์การเมือง 10 จุดสำรวจ · นำเสนอโดย นายนรากรณ์ จูงาม">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: เกมทบทวนแบบผจญภัย สมจริง อบอุ่น ให้กำลังใจ เล่นจบใน 3 นาทีบนมือถือ
+IDEA: การเดินทางสำรวจพรมแดน 10 จุด แต่ละจุดเป็นฉากจริง ตอบถูกปักหลักเขต
+PICTURE: ฉากภาพถ่ายเต็มจอ แผนที่เส้นทางด้านบน การ์ดพาร์ชเมนต์ลายกนกทอง ตราครั่งประทับ
+COLOUR and TYPE: กรมท่าเข้ม ทองหม่น แดงชาด ครีมพาร์ชเมนต์ · Mitr หัวข้อ + Sarabun เนื้อหา
+LAYOUT: พอดีหนึ่งจอเสมอ (100dvh) ไม่ต้องเลื่อน ตัวหนังสือในการ์ดย่ออัตโนมัติให้พอดีพื้นที่
+*/
+:root{color-scheme:dark;--navy:#13233f;--navy2:#1b2f52;--gold:#c9a45c;--gold2:#e7cd8f;--red:#a51c24;--ink:#2b2114;--paper:#f6e8c6;--ok:#2f6b3f;
+--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{font:16px/1.55 "Sarabun",sans-serif;color:#f6eedd;background:var(--navy);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+/* ตัดคำภาษาไทยให้สวย ไม่ให้คำโดดบรรทัดเดียว และไม่ล้นกรอบ */
+p,.q,.opt span,.fb,.rank,.lead,.review li{overflow-wrap:anywhere;word-break:normal;line-break:auto;text-wrap:pretty}
+.rank,h1{text-wrap:balance}
+
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--navy)}
+.bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease,transform 8s ease}
+.bg img.s01{object-position:28% 50%}
+.bg img.on{opacity:1;transform:scale(1.05)}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,18,34,.35) 0%,rgba(10,18,34,.12) 30%,rgba(10,18,34,.7) 75%,rgba(10,18,34,.9) 100%)}
+
+/* โครงหน้าจอ: สูงพอดีหนึ่งจอทุกเครื่อง */
+.wrap{position:relative;z-index:1;height:100vh;height:100dvh;max-width:720px;margin:0 auto;
+padding:calc(10px + var(--sat)) calc(12px + var(--sar)) calc(8px + var(--sab)) calc(12px + var(--sal));
+display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:8px}
+/* ส่วนบน: แผนที่เส้นทาง + ป้ายจุดสำรวจ กว้างเท่ากัน */
+.top{justify-self:center;width:min(100%,calc(30dvh * 3));display:grid;gap:6px}
+
+.route{position:relative;width:100%;border-radius:10px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.45);border:2px solid var(--gold)}
+.route>img{display:block;width:100%;height:auto}
+.pin{position:absolute;width:7.5%;transform:translate(-50%,-92%);transition:opacity .4s,filter .4s}
+.pin img{width:100%;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.pin.wait{opacity:0}
+.pin.no{opacity:.55;filter:grayscale(1) brightness(.85)}
+.pin.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:translate(-50%,-60%) scale(.3)}70%{transform:translate(-50%,-98%) scale(1.15)}100%{transform:translate(-50%,-92%) scale(1)}}
+.here{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--red);transform:translate(-50%,-50%);animation:ping 1.6s infinite;transition:left .6s,top .6s}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+
+.place{display:flex;justify-content:space-between;align-items:center;gap:8px;font:500 clamp(12px,3.4vw,16px)/1.3 "Mitr",sans-serif}
+.place b{flex:none;background:rgba(19,35,63,.85);border:1px solid var(--gold);color:var(--gold2);border-radius:999px;padding:2px 10px;font-weight:500;white-space:nowrap}
+.place span{color:#f6eedd;text-shadow:0 1px 3px #000;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* พื้นที่การ์ด: การ์ดชิดล่าง และไม่ล้นจอ */
+/* การ์ดอยู่กึ่งกลางพื้นที่ที่เหลือ ไม่เว้นช่องว่างด้านบนมากเกินไป */
+.stage{min-height:0;display:flex;flex-direction:column;justify-content:center;padding:clamp(10px,2dvh,22px) 0 4px}
+/* กล่องนอกถือของตกแต่ง (มุมทอง ตราครั่ง) แยกจากเนื้อหา เพื่อให้วัดความสูงเนื้อหาได้แม่นยำ */
+.cardbox{position:relative;min-height:0;max-height:100%;display:flex;flex-direction:column}
+.card{--fs:17px;font-size:var(--fs);position:relative;min-height:0;flex:0 1 auto;overflow:hidden;display:flex;flex-direction:column;
+background:url(img/parchment.jpg) center/cover,var(--paper);color:var(--ink);border-radius:14px;padding:1.45em 1.15em 1.05em;
+box-shadow:0 14px 40px rgba(0,0,0,.55),inset 0 0 0 2px var(--gold),inset 0 0 0 6px rgba(246,232,198,.6),inset 0 0 0 7px rgba(201,164,92,.7)}
+.card.scroll{overflow-y:auto}
+.corner{position:absolute;width:clamp(34px,10vw,54px);pointer-events:none;z-index:2}
+.corner.tl{top:-4px;left:-4px}.corner.tr{top:-4px;right:-4px;transform:scaleX(-1)}
+.corner.bl{bottom:-4px;left:-4px;transform:scaleY(-1)}.corner.br{bottom:-4px;right:-4px;transform:scale(-1,-1)}
+.lab{font:500 .8em "Mitr",sans-serif;color:var(--red);text-align:center}
+.q{font:500 1.2em/1.45 "Mitr",sans-serif;margin:.15em 0 .7em;text-align:center;color:#24190c}
+.opts{display:grid;gap:.5em}
+.opt{font:inherit;font-size:.97em;line-height:1.4;text-align:left;min-height:46px;padding:.45em .7em;border-radius:12px;border:2px solid rgba(120,88,40,.45);background:rgba(255,250,235,.72);color:var(--ink);cursor:pointer;display:flex;gap:.65em;align-items:center;transition:background .2s,border-color .2s,transform .1s;touch-action:manipulation}
+.opt b{flex:none;width:1.85em;height:1.85em;border-radius:50%;display:grid;place-items:center;background:var(--navy2);color:var(--gold2);font:500 .9em "Mitr",sans-serif;border:2px solid var(--gold)}
+.opt:hover:not(:disabled){border-color:var(--navy2);background:rgba(255,252,242,.95)}
+.opt:active:not(:disabled){transform:scale(.98)}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.opt.right{border-color:var(--ok);background:rgba(47,107,63,.18)}.opt.right b{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--red);background:rgba(165,28,36,.14)}.opt.wrong b{background:var(--red);color:#fff}
+.opt:disabled{cursor:default}
+/* หลังตอบ ซ่อนตัวเลือกที่ไม่เกี่ยวข้อง เพื่อเว้นที่ให้คำอธิบาย */
+.opt.dim{display:none}
+.seal{position:absolute;top:-10px;right:-6px;width:clamp(52px,15vw,82px);opacity:0;pointer-events:none;z-index:3;filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))}
+.seal.go{opacity:1;transform:rotate(-8deg);animation:stamp .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-25deg)}100%{transform:scale(1) rotate(-8deg)}}
+.fb{margin-top:.65em;padding:.55em .75em;border-radius:12px;background:rgba(255,250,235,.82);border-left:4px solid var(--navy2);display:none;font-size:.92em;line-height:1.45}
+.fb.show{display:block;animation:fade .35s ease}
+.fb strong{font:500 1em "Mitr",sans-serif;display:block}
+.fb.good{border-left-color:var(--ok)}.fb.good strong{color:var(--ok)}
+.fb.bad{border-left-color:var(--red)}.fb.bad strong{color:var(--red)}
+@keyframes fade{from{transform:translateY(8px)}to{transform:none}}
+
+.btn{font:500 clamp(16px,4.4vw,18px) "Mitr",sans-serif;min-height:50px;padding:8px 22px;border-radius:999px;border:2px solid var(--gold2);background:linear-gradient(180deg,#b8242d,#8a141b);color:#fff;cursor:pointer;width:100%;box-shadow:0 6px 16px rgba(0,0,0,.35);touch-action:manipulation}
+.btn.alt{background:linear-gradient(180deg,#24406e,#13233f)}
+.foot{display:grid;gap:4px}
+.credit{text-align:center;font-size:12px;color:#e9dfc9;margin:0;text-shadow:0 1px 3px #000}
+
+/* หน้าเริ่ม */
+.hero{text-align:center;align-self:center;padding:0 4px;width:100%}
+.kicker{font:500 clamp(12px,3.6vw,15px) "Mitr",sans-serif;color:var(--gold2);text-shadow:0 1px 4px #000}
+h1{font:600 clamp(28px,min(9vw,6.5dvh),52px)/1.12 "Mitr",sans-serif;margin:.15em 0 .25em;text-shadow:0 3px 14px rgba(0,0,0,.7)}
+/* คำโปรยบรรทัดเดียว ย่อขนาดอัตโนมัติให้พอดีความกว้างจอ */
+.lead{font-size:18px;white-space:nowrap;margin:0 auto;text-shadow:0 1px 6px #000;overflow:hidden}
+.howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:clamp(10px,2.5dvh,22px)}
+.howto div{background:rgba(19,35,63,.8);border:1px solid rgba(201,164,92,.6);border-radius:12px;padding:8px 4px;font-size:clamp(12px,3.4vw,14px);line-height:1.35;text-align:center}
+.howto img{height:clamp(26px,5dvh,38px);display:block;margin:0 auto 4px}
+
+/* หน้าจบ */
+.end{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:0}
+.medal{flex:none;height:clamp(64px,15dvh,190px);width:auto;margin:.3em auto 0;display:block;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));animation:rise .7s ease}
+@keyframes rise{from{transform:translateY(30px) scale(.8)}to{transform:none}}
+.score{font:600 2.6em/1 "Mitr",sans-serif;color:var(--red);margin:.2em 0 0}
+.rank{font:500 1.2em/1.35 "Mitr",sans-serif;color:#24190c}
+.rdesc{margin:.25em 0 0;font-size:.95em}
+.review{text-align:left;margin-top:.6em;font-size:.86em;background:rgba(255,250,235,.72);border-radius:10px;padding:.5em .7em;width:100%;flex:0 1 auto;min-height:4.6em;overflow-y:auto;max-height:24dvh}
+.review ul{margin:.2em 0 0;padding-left:1.2em}.review li{margin-bottom:.2em}
+.quote{margin-top:.6em;font:500 .95em/1.45 "Mitr",sans-serif;color:var(--navy2)}
+[hidden]{display:none!important}
+@media (orientation:landscape) and (max-height:520px){.top{width:min(100%,calc(24dvh * 3))}.howto{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.seal{opacity:1;transform:rotate(-8deg)}}
+</style>
+</head>
+<body>
+<div class="bg" id="bg"></div>
+<div class="wrap" id="app"></div>
+<script>
+{
+const P=[[10,45.9],[18.9,53.6],[27.8,51.7],[36.6,48.2],[45.5,63.4],[54.4,60.6],[63.3,47.4],[72.2,53.6],[81.1,57.9],[90,48.9]];
+const S={"02":"ห้องแผนที่ของนักภูมิศาสตร์","03":"ห้องวางยุทธศาสตร์","04":"ท่าเรือน้ำลึก","05":"หลักเขตริมแม่น้ำ","06":"ห้องปฏิบัติการ GIS","07":"องค์การบริหารส่วนตำบล","08":"โต๊ะแผนที่สยามโบราณ"};
+const Q=[
+{s:"02",q:"ภูมิศาสตร์การเมืองศึกษาความสัมพันธ์ระหว่างอะไร",o:["การเมือง (อำนาจ) กับพื้นที่","ภูมิอากาศกับพืชพรรณ","ประชากรกับการค้า","หินกับแร่ธาตุ"],a:0,e:"ศึกษาว่าอำนาจแบ่ง จัดระเบียบ และแย่งชิงพื้นที่อย่างไร และพื้นที่ส่งผลย้อนกลับต่อการเมืองอย่างไร"},
+{s:"02",q:"ภูมิศาสตร์การเมืองเป็นสาขาย่อยของศาสตร์ใด",o:["ภูมิศาสตร์กายภาพ","ภูมิศาสตร์มนุษย์","ธรณีวิทยา","อุตุนิยมวิทยา"],a:1,e:"ลำดับคือ ภูมิศาสตร์ → ภูมิศาสตร์มนุษย์ → ภูมิศาสตร์การเมือง"},
+{s:"03",q:"ข้อใดแยกภูมิศาสตร์การเมืองกับภูมิรัฐศาสตร์ได้ถูกต้อง",o:["ภูมิศาสตร์การเมืองเพื่อ “ใช้” ภูมิรัฐศาสตร์เพื่อ “เข้าใจ”","ภูมิศาสตร์การเมืองเพื่อ “เข้าใจ” ภูมิรัฐศาสตร์นำไป “ใช้” วางยุทธศาสตร์","ทั้งสองศาสตร์เหมือนกันทุกประการ","ภูมิรัฐศาสตร์ศึกษาเฉพาะการทำแผนที่"],a:1,e:"จำง่าย ๆ ภูมิศาสตร์การเมือง = เข้าใจ ส่วนภูมิรัฐศาสตร์ = ใช้"},
+{s:"04",q:"“รัฐวางแผนสร้างท่าเรือในจุดยุทธศาสตร์ เพื่อคานอำนาจประเทศคู่แข่ง” เป็นตัวอย่างของข้อใด",o:["ภูมิศาสตร์การเมือง","ภูมิรัฐศาสตร์","ภูมิศาสตร์กายภาพ","ประวัติศาสตร์ท้องถิ่น"],a:1,e:"เป็นการนำความรู้เรื่องพื้นที่ไป “ใช้” วางยุทธศาสตร์ของรัฐ ที่ตั้งและทรัพยากรคือที่มาของอำนาจ"},
+{s:"05",q:"“มองความสัมพันธ์สองทาง” หมายถึงอะไร",o:["มองทั้งแผนที่และภาพถ่ายดาวเทียม","พื้นที่กำหนดการเมือง และการเมืองก็เปลี่ยนพื้นที่ได้","มองทั้งในประเทศและต่างประเทศเท่านั้น","มองทั้งอดีตและอนาคต"],a:1,e:"พื้นที่มีผลต่อการเมือง และการเมืองก็ย้อนกลับไปสร้างหรือเปลี่ยนพื้นที่ได้"},
+{s:"06",q:"ข้อใดเป็นวิธีศึกษา “เชิงปริมาณ”",o:["การสัมภาษณ์","การวิเคราะห์วาทกรรม","ระบบสารสนเทศภูมิศาสตร์ (GIS)","การสังเกตแบบมีส่วนร่วม"],a:2,e:"GIS เป็นเครื่องมือเชิงปริมาณ ส่วนการวิเคราะห์วาทกรรมและการสัมภาษณ์เป็นเชิงคุณภาพ"},
+{s:"05",q:"พรมแดนประเทศไทยในปัจจุบันเกิดขึ้นจากอะไรเป็นสำคัญ",o:["แนวภูเขาและแม่น้ำตามธรรมชาติล้วน ๆ","สนธิสัญญากับฝรั่งเศสและอังกฤษ สมัย ร.5","การลงประชามติของประชาชน","การตัดสินของสหประชาชาติ"],a:1,e:"พรมแดนเป็นสิ่งที่มนุษย์สร้าง เกิดจากสนธิสัญญา สงคราม และการทำแผนที่"},
+{s:"07",q:"การแบ่งเขต อบต. และเขตเลือกตั้ง สำคัญอย่างไรในมุมภูมิศาสตร์การเมือง",o:["ไม่เกี่ยวกับการเมือง เป็นงานธุรการ","ช่วยให้ส่งไปรษณีย์ได้เร็วขึ้นเท่านั้น","กำหนดว่าใครได้ทรัพยากร และใครมีเสียง","ใช้แบ่งเขตภูมิอากาศ"],a:2,e:"การปกครองใกล้ตัวก็เป็นเรื่องของพื้นที่ เส้นเขตส่งผลต่องบประมาณและน้ำหนักของเสียง"},
+{s:"08",q:"Harley (1989) เสนอแนวคิดเรื่องแผนที่ว่าอย่างไร",o:["แผนที่เป็นกลางและถูกต้องเสมอ","แผนที่ไม่เป็นกลาง ถูกใช้สร้างความเป็นชาติและความชอบธรรม","แผนที่ใช้ได้เฉพาะทางทหาร","แผนที่ดิจิทัลแม่นยำกว่าเสมอ"],a:1,e:"เราจึงต้องอ่านแผนที่และสื่ออย่างรู้เท่าทัน"},
+{s:"08",q:"“ภูมิกายา (Geo-body)” และ “แผนที่มาก่อนดินแดน” เป็นแนวคิดของใคร",o:["Hartshorne","Agnew","ธงชัย วินิจจะกูล (Siam Mapped, 1994)","Ó Tuathail"],a:2,e:"แผนที่สมัยใหม่ในสมัย ร.5 ไม่ได้แค่วาดสิ่งที่มีอยู่ แต่สร้าง “ตัวตนของชาติ” ขึ้นมา"}
+];
+const R=[{min:9,m:1,t:"นักภูมิศาสตร์การเมืองตัวจริง",d:"เข็มทิศทองคำเป็นของคุณ! คุณเข้าใจอำนาจกับพื้นที่อย่างลึกซึ้ง"},
+{min:7,m:2,t:"นักอ่านแผนที่อย่างรู้เท่าทัน",d:"แผนที่ม้วนเงินเป็นของคุณ! อีกนิดเดียวก็ถึงจุดสูงสุด"},
+{min:5,m:3,t:"นักสำรวจพรมแดน",d:"กล้องส่องทางไกลพร้อมแล้ว มองไกลขึ้นอีกนิด แล้วออกเดินทางอีกครั้ง"},
+{min:0,m:4,t:"ต้นกล้านักสำรวจ พร้อมเติบโต",d:"ทุกการเดินทางเริ่มจากก้าวแรก ทบทวนข้อที่ควรรู้ แล้วออกเดินทางอีกครั้ง"}];
+const L=["ก","ข","ค","ง"];
+const app=document.getElementById("app"),bg=document.getElementById("bg");
+const shots={};
+["01","02","03","04","05","06","07","08"].forEach(k=>{const im=new Image();im.src="img/scene"+k+".jpg";im.alt="";im.className="s"+k;im.decoding="async";shots[k]=im;bg.appendChild(im)});
+let cur=null;
+function scene(k){if(cur===k)return;Object.values(shots).forEach(x=>x.classList.remove("on"));shots[k].classList.add("on");cur=k}
+let i=0,score=0,res=[];
+function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+
+/* ย่อตัวหนังสือในการ์ดอัตโนมัติจนพอดีพื้นที่ (สูงสุดตามขนาดจอ ไม่เกิน 21px ต่ำสุด 13px) */
+function fit(){
+  const card=document.getElementById("card");if(!card)return;
+  card.classList.remove("scroll");
+  const max=Math.max(14,Math.min(21,window.innerWidth/22,window.innerHeight/38));
+  let fs=max;card.style.setProperty("--fs",fs+"px");
+  let guard=0;
+  while(card.scrollHeight>card.clientHeight+1&&fs>13&&guard<40){fs-=.5;card.style.setProperty("--fs",fs+"px");guard++}
+  if(card.scrollHeight>card.clientHeight+1)card.classList.add("scroll");
+}
+let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{fit();fitLead()},120)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fit();fitLead()});
+
+function routeHTML(){return `<div class="route"><img src="img/route.jpg" alt="แผนที่เส้นทางสำรวจ 10 จุด" width="1100" height="367">${P.map((p,k)=>`<span class="pin wait" id="pin${k}" style="left:${p[0]}%;top:${p[1]}%"><img src="img/post.webp" alt=""></span>`).join("")}<span class="here" id="here"></span></div>`}
+function paintRoute(popAt){
+  P.forEach((p,k)=>{const el=document.getElementById("pin"+k);if(!el)return;el.className="pin "+(res[k]===true?"ok":res[k]===false?"no":"wait")+(k===popAt?" pop":"")});
+  const h=document.getElementById("here");if(h){const k=Math.min(i,P.length-1);h.style.left=P[k][0]+"%";h.style.top=P[k][1]+"%";h.hidden=res.length>=Q.length}
+}
+const corners='<img class="corner tl" src="img/corner.webp" alt=""><img class="corner tr" src="img/corner.webp" alt=""><img class="corner bl" src="img/corner.webp" alt=""><img class="corner br" src="img/corner.webp" alt="">';
+const foot='<p class="credit">นำเสนอโดย นายนรากรณ์ จูงาม</p>';
+
+function startScreen(){
+  scene("01");
+  app.innerHTML=`<div></div><div class="hero"><div class="kicker">Principles of Geography · เกมทบทวน</div>
+  <h1>ภารกิจสำรวจพรมแดน</h1>
+  <p class="lead" id="lead">ออกเดินทาง 10 จุดสำรวจ ตอบให้ถูก ปักหลักเขตให้ครบทุกต้น</p>
+  <div class="howto"><div><img src="img/post.webp" alt="">ตอบถูก<br>ปักหลักเขต</div><div><img src="img/seal-ok.webp" alt="">มีเฉลย<br>ทุกข้อ</div><div><img src="img/medal1.webp" alt="">จบภารกิจ<br>รับเหรียญ</div></div></div>
+  <div class="foot"><button class="btn" id="go">เริ่มการเดินทาง</button>${foot}</div>`;
+  document.getElementById("go").addEventListener("click",start);
+  fitLead();
+}
+function fitLead(){const el=document.getElementById("lead");if(!el)return;let fs=18;el.style.fontSize=fs+"px";while(el.scrollWidth>el.clientWidth&&fs>11){fs-=.5;el.style.fontSize=fs+"px"}}
+function start(){i=0;score=0;res=[];
+  app.innerHTML=`<div class="top">${routeHTML()}<div class="place"><b id="stop"></b><span id="where"></span></div></div><div class="stage"><div class="cardbox">${corners}<img class="seal" id="seal" alt=""><div class="card" id="card"></div></div></div><div class="foot" id="foot"><button class="btn" id="next" hidden></button>${foot}</div>`;
+  document.getElementById("next").addEventListener("click",nextStep);show()}
+function show(){
+  const d=Q[i];scene(d.s);paintRoute();
+  document.getElementById("stop").textContent="จุดที่ "+(i+1)+" / "+Q.length;
+  document.getElementById("where").textContent=S[d.s];
+  const idx=shuffle([0,1,2,3]);const card=document.getElementById("card");
+  const seal=document.getElementById("seal");seal.className="seal";seal.removeAttribute("src");
+  card.innerHTML=`<div class="lab">คำถามประจำจุดสำรวจ</div><div class="q" id="q"></div>
+  <div class="opts">${idx.map((o,k)=>`<button class="opt" data-o="${o}"><b>${L[k]}</b><span></span></button>`).join("")}</div>
+  <div class="fb" id="fb"><strong id="fbt"></strong><span id="fbe"></span></div>`;
+  document.getElementById("q").textContent=d.q;
+  card.querySelectorAll(".opt").forEach(b=>{b.querySelector("span").textContent=d.o[+b.dataset.o];b.addEventListener("click",()=>answer(b,d))});
+  const n=document.getElementById("next");n.hidden=true;n.className="btn";n.textContent=i<Q.length-1?"เดินทางต่อไป":"สิ้นสุดภารกิจ ดูผล";
+  card.scrollTop=0;fit();
+}
+function nextStep(){if(i>=Q.length){start();return}i++;i<Q.length?show():end()}
+function answer(b,d){
+  const ok=+b.dataset.o===d.a;const card=document.getElementById("card");
+  card.querySelectorAll(".opt").forEach(x=>{x.disabled=true;const o=+x.dataset.o;if(o===d.a)x.classList.add("right");else if(x!==b)x.classList.add("dim")});
+  if(!ok)b.classList.add("wrong");
+  if(ok)score++;res.push(ok);paintRoute(ok?i:-1);
+  const s=document.getElementById("seal");s.src=ok?"img/seal-ok.webp":"img/seal-no.webp";s.classList.add("go");
+  const fb=document.getElementById("fb");fb.className="fb show "+(ok?"good":"bad");
+  document.getElementById("fbt").textContent=ok?"ถูกต้อง! ปักหลักเขตได้อีกหนึ่งต้น":"ยังไม่ใช่ครับ ข้อที่ถูกคือข้อสีเขียว";
+  document.getElementById("fbe").textContent=d.e;
+  const n=document.getElementById("next");n.hidden=false;
+  fit();n.focus({preventScroll:true});
+}
+function end(){
+  scene("01");paintRoute();
+  const r=R.find(x=>score>=x.min);
+  const wrong=Q.filter((_,k)=>!res[k]);
+  document.getElementById("stop").textContent="ภารกิจสำเร็จ";
+  document.getElementById("where").textContent="ปักหลักเขตได้ "+score+" ต้น";
+  const card=document.getElementById("card");
+  document.getElementById("seal").className="seal";
+  card.innerHTML=`<div class="end"><div class="lab">ผลการเดินทาง</div>
+  <img class="medal" src="img/medal${r.m}.webp" alt="เหรียญรางวัล">
+  <div class="score">${score}/${Q.length}</div><div class="rank" id="rk"></div><p class="rdesc" id="rd"></p>
+  <div class="review" id="rv" hidden></div>
+  <div class="quote">“ครั้งหน้าที่เห็นแผนที่ ลองถามว่า ใครขีดเส้นนี้ และขีดเพื่ออะไร”</div></div>`;
+  document.getElementById("rk").textContent=r.t;document.getElementById("rd").textContent=r.d;
+  if(wrong.length){const rv=document.getElementById("rv");rv.hidden=false;const h=document.createElement("strong");h.textContent="ข้อที่ควรทบทวน";rv.appendChild(h);const ul=document.createElement("ul");
+    wrong.forEach(w=>{const li=document.createElement("li");li.textContent=w.q+" → "+w.o[w.a];ul.appendChild(li)});rv.appendChild(ul)}
+  const n=document.getElementById("next");n.hidden=false;n.className="btn alt";n.textContent="ออกเดินทางอีกครั้ง";
+  const img=card.querySelector(".medal");img.complete?fit():img.addEventListener("load",fit);fit();
+}
+startScreen();
+}
+</script>
+</body>
+</html>
